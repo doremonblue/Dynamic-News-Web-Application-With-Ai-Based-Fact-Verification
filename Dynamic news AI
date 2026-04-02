@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Chronicle — World News</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================
+   THEMES
+==============================*/
+[data-theme="classic"] {
+  --bg:#faf8f4; --surface:#ffffff; --surface2:#f5f2ec;
+  --border:#ddd8cc; --text:#1a1208; --text2:#3d3520;
+  --muted:#7a6f5a; --accent:#c0392b; --accent2:#8b1a1a;
+  --nav-bg:#1a1208; --nav-text:#c8bfa8; --nav-active:#f4e8c1;
+  --headline-font:'Playfair Display',serif;
+  --body-font:'Source Serif 4',serif;
+  --tag-bg:#f0ebe0; --tag-text:#5a4f3a;
+  --card-shadow: 0 2px 12px rgba(26,18,8,0.08);
+  --ticker-bg:#c0392b; --ticker-text:#fff;
+  --breaking-bg:#c0392b;
+}
+[data-theme="night"] {
+  --bg:#0d0f14; --surface:#141720; --surface2:#1a1e28;
+  --border:#262c3d; --text:#e8ecf5; --text2:#b0b8cc;
+  --muted:#5a6480; --accent:#4a9eff; --accent2:#2563a8;
+  --nav-bg:#080a10; --nav-text:#5a6480; --nav-active:#e8ecf5;
+  --headline-font:'Playfair Display',serif;
+  --body-font:'Source Serif 4',serif;
+  --tag-bg:#1e2535; --tag-text:#6a8abf;
+  --card-shadow: 0 2px 16px rgba(0,0,0,0.5);
+  --ticker-bg:#2563a8; --ticker-text:#fff;
+  --breaking-bg:#c0392b;
+}
+[data-theme="sepia"] {
+  --bg:#f2e8d5; --surface:#fdf6e8; --surface2:#ede0c4;
+  --border:#c8b896; --text:#2d1f0a; --text2:#5a3d18;
+  --muted:#8a6f48; --accent:#8b4513; --accent2:#5c2e0a;
+  --nav-bg:#2d1f0a; --nav-text:#c8a87a; --nav-active:#f4e8c1;
+  --headline-font:'Playfair Display',serif;
+  --body-font:'Source Serif 4',serif;
+  --tag-bg:#e8d4b0; --tag-text:#5a3d18;
+  --card-shadow: 0 2px 12px rgba(45,31,10,0.1);
+  --ticker-bg:#8b4513; --ticker-text:#fff;
+  --breaking-bg:#8b4513;
+}
+[data-theme="focus"] {
+  --bg:#f8f9fa; --surface:#ffffff; --surface2:#f1f3f5;
+  --border:#e0e4e8; --text:#111827; --text2:#374151;
+  --muted:#6b7280; --accent:#111827; --accent2:#374151;
+  --nav-bg:#111827; --nav-text:#9ca3af; --nav-active:#ffffff;
+  --headline-font:'Barlow',sans-serif;
+  --body-font:'Source Serif 4',serif;
+  --tag-bg:#f1f3f5; --tag-text:#374151;
+  --card-shadow: 0 1px 8px rgba(17,24,39,0.06);
+  --ticker-bg:#111827; --ticker-text:#fff;
+  --breaking-bg:#dc2626;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: var(--body-font);
+  background: var(--bg);
+  color: var(--text);
+  min-height:100vh;
+  transition: background 0.4s, color 0.4s;
+}
+
+/* ============================
+   ALERT BANNER
+==============================*/
+.alert-bar {
+  background: var(--breaking-bg);
+  color: #fff;
+  padding: 10px 24px;
+  display: flex; align-items:center; gap:14px;
+  font-family:'Barlow',sans-serif; font-size:13px; font-weight:600;
+  position:relative; z-index:200;
+  animation: alertPulse 3s infinite;
+}
+@keyframes alertPulse { 0%,100%{opacity:1} 50%{opacity:0.88} }
+.alert-bar-icon { font-size:18px; animation: shake 0.5s infinite alternate; }
+@keyframes shake { 0%{transform:rotate(-8deg)} 100%{transform:rotate(8deg)} }
+.alert-bar-text { flex:1; }
+.alert-close { background:none; border:none; color:#fff; cursor:pointer; font-size:18px; opacity:0.7; }
+.alert-close:hover { opacity:1; }
+
+/* ============================
+   TICKER
+==============================*/
+.ticker-wrap {
+  background: var(--ticker-bg);
+  overflow:hidden; height:36px;
+  display:flex; align-items:center;
+}
+.ticker-label {
+  background: rgba(0,0,0,0.25); color:#fff;
+  padding:0 16px; height:100%; display:flex; align-items:center;
+  font-family:'Barlow',sans-serif; font-size:11px; font-weight:700;
+  letter-spacing:2px; text-transform:uppercase; flex-shrink:0; white-space:nowrap;
+}
+.ticker-content { display:flex; animation: ticker 40s linear infinite; white-space:nowrap; padding-left:100%; }
+.ticker-item { color:#fff; font-family:'Barlow',sans-serif; font-size:13px; font-weight:500; padding:0 40px; }
+.ticker-item::before { content:'◆'; margin-right:12px; opacity:0.6; }
+@keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-100%)} }
+
+/* ============================
+   NAV
+==============================*/
+.masthead {
+  background: var(--nav-bg);
+  padding: 0 28px;
+  position: sticky; top:0; z-index:150;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.masthead-top {
+  display:flex; align-items:center; gap:0;
+  height:56px; border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.masthead-logo {
+  font-family:'Playfair Display',serif;
+  font-size:28px; font-weight:900; color:#fff;
+  letter-spacing:-0.5px; margin-right:28px; text-decoration:none;
+  border-right:1px solid rgba(255,255,255,0.1); padding-right:28px;
+}
+.masthead-logo span { color: var(--accent); font-style:italic; }
+.nav-sections { display:flex; gap:2px; flex:1; overflow-x:auto; }
+.nav-sections::-webkit-scrollbar { display:none; }
+.nav-btn {
+  padding:8px 16px; border-radius:6px; border:none;
+  font-family:'Barlow',sans-serif; font-size:12.5px; font-weight:600;
+  letter-spacing:0.5px; text-transform:uppercase; cursor:pointer;
+  color:var(--nav-text); background:transparent;
+  transition:all 0.2s; white-space:nowrap;
+}
+.nav-btn:hover { color:var(--nav-active); background:rgba(255,255,255,0.06); }
+.nav-btn.active { color:var(--nav-active); background:rgba(255,255,255,0.12); }
+.nav-right { display:flex; align-items:center; gap:10px; margin-left:auto; padding-left:16px; }
+.theme-switcher { display:flex; gap:5px; align-items:center; }
+.theme-btn {
+  width:24px; height:24px; border-radius:50%; cursor:pointer;
+  border:2px solid transparent; transition:all 0.2s;
+  font-size:12px; display:flex; align-items:center; justify-content:center;
+}
+.theme-btn.active { border-color:#fff; transform:scale(1.15); }
+.location-btn {
+  background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+  color:var(--nav-text); padding:6px 12px; border-radius:6px;
+  font-family:'Barlow',sans-serif; font-size:12px; font-weight:500;
+  cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap;
+}
+.location-btn:hover { background:rgba(255,255,255,0.14); }
+.date-str {
+  font-family:'Barlow',sans-serif; font-size:11px; color:var(--nav-text);
+  letter-spacing:0.5px; white-space:nowrap;
+}
+
+/* ============================
+   PAGES
+==============================*/
+.page { display:none; max-width:1240px; margin:0 auto; padding:36px 24px; animation:pgIn 0.3s ease; }
+.page.active { display:block; }
+@keyframes pgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ============================
+   SECTION HEADER
+==============================*/
+.section-header {
+  display:flex; align-items:center; gap:14px; margin-bottom:28px;
+  padding-bottom:14px; border-bottom:3px solid var(--accent);
+}
+.section-header h2 {
+  font-family:var(--headline-font); font-size:22px; font-weight:900;
+  letter-spacing:-0.3px; color:var(--text);
+}
+.section-header .sh-line { flex:1; height:1px; background:var(--border); }
+
+/* ============================
+   HERO ARTICLE
+==============================*/
+.hero-article {
+  display:grid; grid-template-columns:1.6fr 1fr; gap:0;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:3px; overflow:hidden; margin-bottom:28px;
+  box-shadow:var(--card-shadow);
+}
+.hero-img-wrap { position:relative; min-height:400px; overflow:hidden; background:#1a1208; }
+.hero-img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.5s; }
+.hero-article:hover .hero-img { transform:scale(1.03); }
+.hero-video-wrap { position:relative; min-height:400px; overflow:hidden; background:#000; }
+.hero-video-wrap video { width:100%; height:100%; object-fit:cover; }
+.hero-video-badge {
+  position:absolute; top:16px; left:16px;
+  background:var(--accent); color:#fff; padding:4px 10px;
+  font-family:'Barlow',sans-serif; font-size:11px; font-weight:700;
+  letter-spacing:1.5px; text-transform:uppercase; border-radius:2px;
+  display:flex; align-items:center; gap:5px;
+}
+.breaking-badge {
+  position:absolute; top:16px; left:16px;
+  background:var(--breaking-bg); color:#fff; padding:5px 12px;
+  font-family:'Barlow',sans-serif; font-size:10px; font-weight:800;
+  letter-spacing:2px; text-transform:uppercase;
+  animation:badgePulse 1.5s infinite;
+}
+@keyframes badgePulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+.hero-content { padding:32px 28px; display:flex; flex-direction:column; justify-content:space-between; }
+.hero-tag { font-family:'Barlow',sans-serif; font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+.hero-headline {
+  font-family:var(--headline-font); font-size:clamp(22px,2.5vw,30px);
+  font-weight:900; line-height:1.2; letter-spacing:-0.5px;
+  color:var(--text); margin-bottom:12px; cursor:pointer;
+}
+.hero-headline:hover { color:var(--accent); }
+.hero-summary { font-size:15px; line-height:1.7; color:var(--text2); margin-bottom:16px; }
+.hero-meta { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.meta-author { font-family:'Barlow',sans-serif; font-size:13px; font-weight:600; color:var(--text); }
+.meta-time { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); }
+.meta-loc { font-family:'Barlow',sans-serif; font-size:11px; color:var(--muted); background:var(--tag-bg); padding:2px 8px; border-radius:3px; }
+
+/* ============================
+   ARTICLE GRID
+==============================*/
+.article-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-bottom:32px; }
+.article-grid.cols-4 { grid-template-columns:repeat(4,1fr); }
+.article-grid.cols-2 { grid-template-columns:1fr 1fr; }
+@media(max-width:900px) { .article-grid{grid-template-columns:1fr 1fr;} .hero-article{grid-template-columns:1fr;} }
+@media(max-width:600px) { .article-grid,.article-grid.cols-4,.article-grid.cols-2{grid-template-columns:1fr;} .page{padding:16px;} }
+
+/* ============================
+   ARTICLE CARD
+==============================*/
+.card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:3px; overflow:hidden; cursor:pointer;
+  transition:all 0.25s; box-shadow:var(--card-shadow);
+  display:flex; flex-direction:column;
+}
+.card:hover { transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,0.15); border-color:var(--accent); }
+.card-img { width:100%; height:180px; object-fit:cover; display:block; background:var(--surface2); transition:transform 0.4s; }
+.card:hover .card-img { transform:scale(1.04); }
+.card-img-wrap { overflow:hidden; position:relative; }
+.card-video-badge {
+  position:absolute; bottom:8px; right:8px;
+  background:rgba(0,0,0,0.75); color:#fff; padding:3px 8px;
+  font-family:'Barlow',sans-serif; font-size:10px; font-weight:700;
+  border-radius:3px; display:flex; align-items:center; gap:4px;
+}
+.card-body { padding:16px 18px; flex:1; display:flex; flex-direction:column; }
+.card-tag { font-family:'Barlow',sans-serif; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+.card-headline { font-family:var(--headline-font); font-size:17px; font-weight:700; line-height:1.3; color:var(--text); margin-bottom:8px; }
+.card-headline:hover { color:var(--accent); }
+.card-excerpt { font-size:13.5px; line-height:1.65; color:var(--text2); flex:1; }
+.card-footer { display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+.card-author { font-family:'Barlow',sans-serif; font-size:11px; font-weight:600; color:var(--muted); }
+.card-time { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); }
+.card-actions { display:flex; gap:6px; margin-top:10px; }
+
+/* ============================
+   FACT CHECK BADGE
+==============================*/
+.fact-badge {
+  display:inline-flex; align-items:center; gap:5px; padding:3px 9px;
+  border-radius:3px; font-family:'Barlow',sans-serif; font-size:10px;
+  font-weight:700; letter-spacing:0.5px; cursor:pointer;
+}
+.fact-true    { background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); color:#16a34a; }
+.fact-false   { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#dc2626; }
+.fact-partial { background:rgba(234,179,8,0.12); border:1px solid rgba(234,179,8,0.3); color:#ca8a04; }
+.fact-pending { background:rgba(107,114,128,0.1); border:1px solid rgba(107,114,128,0.2); color:#6b7280; }
+.fact-checking {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 10px; border-radius:3px;
+  background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.2);
+  font-family:'Barlow',sans-serif; font-size:10px; font-weight:600; color:#3b82f6;
+}
+.spin { animation:spin 1s linear infinite; display:inline-block; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* ============================
+   BUTTONS
+==============================*/
+.btn {
+  padding:8px 18px; border-radius:3px; border:none; cursor:pointer;
+  font-family:'Barlow',sans-serif; font-size:13px; font-weight:600;
+  transition:all 0.2s; display:inline-flex; align-items:center; gap:6px;
+}
+.btn-accent { background:var(--accent); color:#fff; }
+.btn-accent:hover { opacity:0.85; transform:translateY(-1px); }
+.btn-outline { background:transparent; border:1.5px solid var(--border); color:var(--text2); }
+.btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+.btn-ghost { background:transparent; color:var(--muted); font-size:12px; padding:6px 12px; }
+.btn-ghost:hover { color:var(--accent); }
+.btn-sm { padding:5px 12px; font-size:12px; }
+
+/* ============================
+   ARTICLE DETAIL MODAL
+==============================*/
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.7);
+  z-index:500; display:none; align-items:flex-start; justify-content:center;
+  padding:40px 20px; overflow-y:auto; backdrop-filter:blur(4px);
+}
+.modal-overlay.show { display:flex; }
+.modal {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:4px; width:100%; max-width:780px;
+  box-shadow:0 24px 80px rgba(0,0,0,0.4);
+  animation:modalIn 0.3s ease; position:relative;
+}
+@keyframes modalIn { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+.modal-close {
+  position:absolute; top:16px; right:16px; background:var(--surface2);
+  border:1px solid var(--border); border-radius:50%; width:36px; height:36px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; cursor:pointer; color:var(--muted); z-index:10;
+}
+.modal-close:hover { color:var(--accent); border-color:var(--accent); }
+.modal-hero-img { width:100%; max-height:420px; object-fit:cover; display:block; }
+.modal-hero-video { width:100%; max-height:420px; background:#000; }
+.modal-hero-video video { width:100%; max-height:420px; }
+.modal-body { padding:36px 40px; }
+.modal-tag { font-family:'Barlow',sans-serif; font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
+.modal-headline { font-family:var(--headline-font); font-size:clamp(24px,3vw,34px); font-weight:900; line-height:1.15; letter-spacing:-0.8px; color:var(--text); margin-bottom:14px; }
+.modal-meta { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding-bottom:20px; border-bottom:2px solid var(--border); margin-bottom:24px; }
+.modal-byline { font-family:'Barlow',sans-serif; font-size:13px; font-weight:700; color:var(--text); }
+.modal-dateline { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); }
+.modal-location { font-family:'Barlow',sans-serif; font-size:12px; color:var(--muted); background:var(--tag-bg); padding:3px 10px; border-radius:3px; }
+.modal-text p { font-size:16px; line-height:1.85; color:var(--text2); margin-bottom:18px; }
+.modal-text p:first-child { font-size:17px; font-weight:400; color:var(--text); }
+.modal-text blockquote {
+  border-left:3px solid var(--accent); padding:12px 20px;
+  margin:20px 0; font-style:italic; font-size:18px;
+  color:var(--text); background:var(--surface2); border-radius:0 3px 3px 0;
+}
+
+/* Fact Check Panel */
+.fact-panel {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:4px; padding:20px; margin-top:24px;
+}
+.fact-panel-title { font-family:'Barlow',sans-serif; font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+.fact-result {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:14px; border-radius:4px;
+}
+.fact-result.true { background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2); }
+.fact-result.false { background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); }
+.fact-result.partial { background:rgba(234,179,8,0.08); border:1px solid rgba(234,179,8,0.2); }
+.fact-result-icon { font-size:28px; flex-shrink:0; }
+.fact-result-verdict { font-family:'Barlow',sans-serif; font-size:14px; font-weight:700; margin-bottom:4px; }
+.fact-result-detail { font-size:13px; line-height:1.6; color:var(--text2); }
+.fact-result-sources { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+.fact-source { font-family:'Barlow',sans-serif; font-size:11px; color:var(--muted); background:var(--tag-bg); padding:2px 8px; border-radius:3px; }
+.fact-confidence { margin-top:8px; }
+.confidence-bar { height:4px; border-radius:2px; background:var(--border); margin-top:4px; overflow:hidden; }
+.confidence-fill { height:100%; border-radius:2px; background:var(--accent); transition:width 1s ease; }
+
+/* ============================
+   ALERT MODAL
+==============================*/
+.alert-modal {
+  position:fixed; top:80px; right:20px; z-index:400;
+  width:340px; background:var(--surface);
+  border:1.5px solid #dc2626; border-radius:4px;
+  box-shadow:0 8px 40px rgba(220,38,38,0.3);
+  display:none; animation:alertIn 0.4s ease;
+}
+.alert-modal.show { display:block; }
+@keyframes alertIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+.alert-modal-header {
+  background:#dc2626; color:#fff; padding:12px 16px;
+  display:flex; align-items:center; gap:10px;
+  font-family:'Barlow',sans-serif; font-weight:800; font-size:13px; letter-spacing:0.5px;
+}
+.alert-modal-body { padding:16px; }
+.alert-modal-title { font-family:var(--headline-font); font-size:17px; font-weight:700; margin-bottom:6px; color:var(--text); }
+.alert-modal-text { font-size:13px; color:var(--text2); line-height:1.5; margin-bottom:12px; }
+.alert-modal-loc { font-family:'Barlow',sans-serif; font-size:11px; font-weight:600; color:#dc2626; text-transform:uppercase; letter-spacing:1px; }
+.alert-modal-close { float:right; background:none; border:none; cursor:pointer; color:var(--muted); font-size:16px; }
+
+/* ============================
+   SIDEBAR
+==============================*/
+.content-layout { display:grid; grid-template-columns:1fr 300px; gap:28px; }
+@media(max-width:900px) { .content-layout { grid-template-columns:1fr; } }
+.sidebar-widget { background:var(--surface); border:1px solid var(--border); border-radius:3px; padding:18px; margin-bottom:20px; }
+.widget-title { font-family:'Barlow',sans-serif; font-size:11px; font-weight:800; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); padding-bottom:10px; border-bottom:2px solid var(--accent); margin-bottom:14px; }
+.trending-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+.trending-item:last-child { border-bottom:none; }
+.trending-num { font-family:'Playfair Display',serif; font-size:22px; font-weight:900; color:var(--border); width:28px; flex-shrink:0; line-height:1; }
+.trending-title { font-family:var(--headline-font); font-size:13px; font-weight:700; color:var(--text); line-height:1.4; }
+.trending-title:hover { color:var(--accent); }
+.trending-meta { font-family:'Barlow',sans-serif; font-size:11px; color:var(--muted); margin-top:3px; }
+
+/* Weather widget */
+.weather-main { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.weather-temp { font-family:'Playfair Display',serif; font-size:42px; font-weight:900; color:var(--text); line-height:1; }
+.weather-icon { font-size:38px; }
+.weather-desc { font-family:'Barlow',sans-serif; font-size:13px; color:var(--muted); }
+.weather-city { font-size:15px; font-weight:600; color:var(--text); }
+
+/* ============================
+   MISC
+==============================*/
+.divider { height:1px; background:var(--border); margin:24px 0; }
+.tag { display:inline-block; padding:3px 9px; border-radius:3px; font-family:'Barlow',sans-serif; font-size:11px; font-weight:600; background:var(--tag-bg); color:var(--tag-text); }
+.flex { display:flex; }
+.items-center { align-items:center; }
+.gap-2 { gap:8px; }
+.mb-4 { margin-bottom:16px; }
+.mb-6 { margin-bottom:24px; }
+.text-muted { color:var(--muted); }
+.font-mono { font-family:'JetBrains Mono',monospace; }
+
+/* Location input modal */
+.loc-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:600; display:none; align-items:center; justify-content:center; }
+.loc-overlay.show { display:flex; }
+.loc-modal { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:32px; width:90%; max-width:400px; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+.loc-title { font-family:var(--headline-font); font-size:22px; font-weight:700; margin-bottom:8px; }
+.loc-sub { font-size:14px; color:var(--muted); margin-bottom:20px; }
+input[type=text] {
+  width:100%; padding:11px 14px; border:1.5px solid var(--border);
+  border-radius:4px; background:var(--surface2); color:var(--text);
+  font-family:var(--body-font); font-size:14px; outline:none;
+  transition:border-color 0.2s;
+}
+input[type=text]:focus { border-color:var(--accent); }
+.loc-actions { display:flex; gap:10px; margin-top:16px; }
+
+/* Fact check standalone page */
+.fc-page-input { padding:20px; background:var(--surface); border:1px solid var(--border); border-radius:4px; margin-bottom:24px; }
+.fc-textarea {
+  width:100%; min-height:100px; padding:12px 14px;
+  border:1.5px solid var(--border); border-radius:4px;
+  background:var(--surface2); color:var(--text);
+  font-family:var(--body-font); font-size:15px; resize:vertical; outline:none;
+  margin-bottom:12px;
+}
+.fc-textarea:focus { border-color:var(--accent); }
+.fc-result-card { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:24px; margin-top:20px; animation:pgIn 0.4s ease; }
+</style>
+</head>
+<body>
+
+<!-- ALERT BAR (shown for breaking news) -->
+<div class="alert-bar" id="global-alert-bar">
+  <span class="alert-bar-icon">🚨</span>
+  <span class="alert-bar-text"><strong>BREAKING:</strong> Magnitude 6.2 earthquake strikes coastal region — Tsunami warning issued for low-lying areas. Evacuate immediately if near coast.</span>
+  <button class="alert-close" onclick="document.getElementById('global-alert-bar').style.display='none'">✕</button>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-label">LIVE</div>
+  <div class="ticker-content" id="ticker">
+    <span class="ticker-item">Markets: SENSEX +342 pts · NIFTY at 24,180</span>
+    <span class="ticker-item">Parliament session extended to address budget amendments</span>
+    <span class="ticker-item">Cyclone Biparjoy weakens to Depression as it moves inland</span>
+    <span class="ticker-item">Gold prices rise 1.2% amid global uncertainty</span>
+    <span class="ticker-item">India GDP growth revised upward to 7.4% for FY25</span>
+    <span class="ticker-item">WHO issues advisory on new respiratory virus variant</span>
+    <span class="ticker-item">NASA confirms water ice deposits on Moon's south pole</span>
+    <span class="ticker-item">Cricket: India vs Australia, 2nd Test Day 3 — India 312/6</span>
+  </div>
+</div>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="masthead-top">
+    <a class="masthead-logo" href="#">The <span>Chronicle</span></a>
+    <div class="nav-sections">
+      <button class="nav-btn active" onclick="showPage('home')">🏠 Home</button>
+      <button class="nav-btn" onclick="showPage('global')">🌍 Global</button>
+      <button class="nav-btn" onclick="showPage('national')">🇮🇳 National</button>
+      <button class="nav-btn" onclick="showPage('local')">📍 Local</button>
+      <button class="nav-btn" onclick="showPage('factcheck')">🤖 AI Fact Check</button>
+      <button class="nav-btn" onclick="showPage('alerts')">🚨 Alerts</button>
+    </div>
+    <div class="nav-right">
+      <button class="location-btn" id="loc-btn" onclick="openLocModal()">📍 <span id="loc-display">Set Location</span></button>
+      <div class="theme-switcher">
+        <div class="theme-btn active" data-t="classic" onclick="setTheme('classic')" title="Classic" style="background:#faf8f4;border-color:transparent;">☀</div>
+        <div class="theme-btn" data-t="night"   onclick="setTheme('night')"   title="Night"   style="background:#141720;">🌙</div>
+        <div class="theme-btn" data-t="sepia"   onclick="setTheme('sepia')"   title="Sepia"   style="background:#f2e8d5;">📜</div>
+        <div class="theme-btn" data-t="focus"   onclick="setTheme('focus')"   title="Focus"   style="background:#f8f9fa;">🔲</div>
+      </div>
+      <span class="date-str" id="date-str"></span>
+    </div>
+  </div>
+</div>
+
+<!-- AREA ALERT MODAL -->
+<div class="alert-modal" id="area-alert">
+  <div class="alert-modal-header">
+    <span>🚨</span> ALERT IN YOUR AREA
+    <button class="alert-modal-close" onclick="document.getElementById('area-alert').classList.remove('show')">✕</button>
+  </div>
+  <div class="alert-modal-body">
+    <div class="alert-modal-title" id="area-alert-title">Severe Weather Warning</div>
+    <div class="alert-modal-text" id="area-alert-text">Heavy rainfall and strong winds expected in your area. Take necessary precautions.</div>
+    <div class="alert-modal-loc" id="area-alert-loc">📍 Your Location</div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn btn-accent btn-sm" onclick="document.getElementById('area-alert').classList.remove('show')">Got it</button>
+      <button class="btn btn-outline btn-sm" onclick="showPage('alerts');document.getElementById('area-alert').classList.remove('show')">View All Alerts</button>
+    </div>
+  </div>
+</div>
+
+<!-- ARTICLE DETAIL MODAL -->
+<div class="modal-overlay" id="article-modal">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-inner"></div>
+  </div>
+</div>
+
+<!-- LOCATION MODAL -->
+<div class="loc-overlay" id="loc-modal">
+  <div class="loc-modal">
+    <div class="loc-title">📍 Set Your Location</div>
+    <div class="loc-sub">We'll send you alerts for news and emergencies in your area.</div>
+    <input type="text" id="loc-input" placeholder="Enter your city or area (e.g. Mumbai, Chennai)">
+    <div class="loc-actions">
+      <button class="btn btn-accent w-full" onclick="saveLocation()" style="flex:1">Set Location</button>
+      <button class="btn btn-outline" onclick="closeLocModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================
+     HOME PAGE
+======================== -->
+<div class="page active" id="page-home">
+  <!-- Hero -->
+  <div class="hero-article">
+    <div class="hero-video-wrap">
+      <div class="hero-video-badge">▶ VIDEO</div>
+      <div class="breaking-badge">BREAKING</div>
+      <!-- Placeholder video/image -->
+      <div style="width:100%;height:100%;min-height:420px;background:linear-gradient(135deg,#1a0a0a 0%,#2d1515 40%,#1a0808 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+        <div style="font-size:64px">🌊</div>
+        <div style="font-family:'Barlow',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;color:rgba(255,255,255,0.5);text-transform:uppercase">Video Coverage</div>
+        <button class="btn" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3)" onclick="playVideoDemo()">▶ Play Incident Video</button>
+      </div>
+    </div>
+    <div class="hero-content">
+      <div>
+        <div class="hero-tag">🌍 Global · Breaking News</div>
+        <div class="hero-headline" onclick="openArticle('a1')">Tsunami Warning Issued After 6.2 Magnitude Earthquake Strikes Pacific Coast</div>
+        <div class="hero-summary">Emergency services mobilized across three nations as scientists warn of potential waves reaching 4–6 metres. Coastal evacuation orders issued for millions of residents in low-lying zones.</div>
+      </div>
+      <div>
+        <div class="hero-meta">
+          <span class="meta-author">By Priya Nair</span>
+          <span class="meta-time">2 mins ago</span>
+          <span class="meta-loc">📍 Pacific Rim</span>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="fact-checking"><span class="spin">⟳</span> AI Fact-Checking...</span>
+          <button class="btn btn-outline btn-sm" onclick="openArticle('a1')">Read Full Story →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-layout">
+    <div>
+      <!-- Top Stories -->
+      <div class="section-header">
+        <h2>Top Stories</h2>
+        <div class="sh-line"></div>
+        <span style="font-family:'Barlow',sans-serif;font-size:11px;color:var(--muted)">Updated 5 min ago</span>
+      </div>
+      <div class="article-grid" id="home-grid"></div>
+
+      <!-- National Highlights -->
+      <div class="section-header">
+        <h2>National Highlights</h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="article-grid cols-2" id="national-mini-grid"></div>
+
+      <!-- Video Stories -->
+      <div class="section-header">
+        <h2>📹 Video Reports</h2>
+        <div class="sh-line"></div>
+      </div>
+      <div class="article-grid cols-4" id="video-grid"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <div class="sidebar-widget">
+        <div class="widget-title">Trending Now</div>
+        <div id="trending-list"></div>
+      </div>
+      <div class="sidebar-widget">
+        <div class="widget-title">Weather</div>
+        <div class="weather-main">
+          <div class="weather-icon" id="wx-icon">⛅</div>
+          <div>
+            <div class="weather-temp" id="wx-temp">28°</div>
+            <div class="weather-city" id="wx-city">Your City</div>
+            <div class="weather-desc" id="wx-desc">Partly Cloudy · Humidity 72%</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-family:'Barlow',sans-serif;font-size:13px;color:var(--muted)">
+          <div>💨 Wind: 18 km/h</div><div>👁 Visibility: 8 km</div>
+          <div>🌡 Feels: 31°</div><div>🌧 Rain: 20%</div>
+        </div>
+      </div>
+      <div class="sidebar-widget">
+        <div class="widget-title">Active Alerts</div>
+        <div id="sidebar-alerts"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================
+     GLOBAL PAGE
+======================== -->
+<div class="page" id="page-global">
+  <div class="section-header"><h2>🌍 Global News</h2><div class="sh-line"></div></div>
+  <div class="article-grid" id="global-grid"></div>
+</div>
+
+<!-- ========================
+     NATIONAL PAGE
+======================== -->
+<div class="page" id="page-national">
+  <div class="section-header"><h2>🇮🇳 National News</h2><div class="sh-line"></div></div>
+  <div class="article-grid" id="national-grid"></div>
+</div>
+
+<!-- ========================
+     LOCAL PAGE
+======================== -->
+<div class="page" id="page-local">
+  <div class="section-header">
+    <h2>📍 Local News</h2>
+    <div class="sh-line"></div>
+    <span id="local-location-tag" style="font-family:'Barlow',sans-serif;font-size:12px;color:var(--muted)">Set your location for personalised news</span>
+  </div>
+  <div class="article-grid" id="local-grid"></div>
+</div>
+
+<!-- ========================
+     FACT CHECK PAGE
+======================== -->
+<div class="page" id="page-factcheck">
+  <div class="section-header"><h2>🤖 AI Fact Check</h2><div class="sh-line"></div></div>
+  <div class="fc-page-input">
+    <div style="font-family:var(--headline-font);font-size:20px;font-weight:700;margin-bottom:6px;">Verify Any News Claim</div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:16px;">Paste a headline or claim and our AI will assess its credibility, cross-reference sources, and give you a verdict.</div>
+    <textarea class="fc-textarea" id="fc-input" placeholder="e.g. 'Scientists discover cure for cancer that Big Pharma is hiding' or paste any news headline..."></textarea>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-accent" onclick="runFactCheck()">🤖 Run AI Fact Check</button>
+      <button class="btn btn-outline" onclick="document.getElementById('fc-input').value='';document.getElementById('fc-result').style.display='none'">Clear</button>
+      <span style="font-size:12px;color:var(--muted)">Powered by AI · Cross-references 50+ reliable sources</span>
+    </div>
+    <div id="fc-loading" style="display:none;margin-top:14px" class="fact-checking"><span class="spin">⟳</span> AI is analyzing this claim...</div>
+  </div>
+  <div id="fc-result" style="display:none"></div>
+
+  <div class="section-header" style="margin-top:32px"><h2>Recently Fact-Checked</h2><div class="sh-line"></div></div>
+  <div class="article-grid" id="fc-history-grid"></div>
+</div>
+
+<!-- ========================
+     ALERTS PAGE
+======================== -->
+<div class="page" id="page-alerts">
+  <div class="section-header"><h2>🚨 Emergency Alerts & Warnings</h2><div class="sh-line"></div></div>
+  <div style="display:flex;flex-direction:column;gap:16px" id="alerts-list"></div>
+</div>
+
+<script>
+// ============================
+// DATA
+// ============================
+const ARTICLES = {
+  a1: {
+    id:'a1', section:'global', tag:'Global · Breaking', hasVideo:true, isBreaking:true,
+    headline:'Tsunami Warning Issued After 6.2 Magnitude Earthquake Strikes Pacific Coast',
+    excerpt:'Emergency services mobilized across three nations as scientists warn of potential waves reaching 4–6 metres.',
+    author:'Priya Nair', time:'2 mins ago', location:'Pacific Rim',
+    image:'🌊',imageBg:'linear-gradient(135deg,#0a1a2e,#1a3050)',
+    factStatus:'pending',
+    body:`<p>A powerful 6.2 magnitude earthquake struck the Pacific coast early Tuesday morning, prompting tsunami warnings across three nations and triggering mass evacuations of coastal communities.</p>
+    <p>The United States Geological Survey (USGS) confirmed the quake's epicentre was located approximately 180 kilometres off the coast, at a depth of 35 kilometres. Scientists at the Pacific Tsunami Warning Center issued immediate alerts for waves potentially reaching 4 to 6 metres in height.</p>
+    <blockquote>"We are treating this as a credible tsunami threat. All residents within 2 kilometres of the coast should evacuate to higher ground immediately." — Dr. James Chen, PTWC Director</blockquote>
+    <p>Local authorities deployed emergency vehicles and used sirens across affected zones. Thousands of tourists staying in beachfront hotels were escorted to inland shelters. The military has been put on standby to assist in rescue operations if needed.</p>
+    <p>This is the third significant seismic event in the Pacific Ring of Fire in the past six months, raising concerns among geologists about increased tectonic activity in the region.</p>`,
+    factCheck:{ verdict:'partial', confidence:74, summary:'The earthquake and USGS data are confirmed. Tsunami warnings were issued. Wave height estimates of 4–6m are preliminary and may be revised.', sources:['USGS','Pacific Tsunami Warning Center','Associated Press'] }
+  },
+  a2: {
+    id:'a2', section:'global', tag:'Global · Climate',
+    headline:'Record Heatwave Grips Southern Europe — 47°C Recorded in Sicily',
+    excerpt:'The worst heatwave in 40 years has claimed over 200 lives across Italy, Spain and Greece as power grids struggle.',
+    author:'Luca Romano', time:'1 hr ago', location:'Rome, Italy',
+    image:'🌡️',imageBg:'linear-gradient(135deg,#2d1500,#5a2800)',
+    factStatus:'true',
+    body:`<p>Southern Europe is experiencing its most severe heatwave in four decades, with temperatures reaching a record 47.2°C in Palermo, Sicily on Monday. The extreme heat has claimed over 200 lives across Italy, Spain, and Greece.</p>
+    <p>Hospitals across the affected regions are overwhelmed with cases of heat stroke and respiratory distress. Italian authorities declared a state of emergency in seven regions, while Spanish officials activated the highest level of heat alert for the first time in history.</p>
+    <p>Power grids across the Mediterranean are struggling under unprecedented demand, with rolling blackouts reported in suburban areas of Madrid and Naples. Authorities are urging residents to limit electricity use during peak afternoon hours.</p>`,
+    factCheck:{ verdict:'true', confidence:95, summary:'Temperature records confirmed by Copernicus Climate Change Service. Death tolls verified by Italian Ministry of Health. Power grid strains confirmed by ENTSO-E.', sources:['Copernicus CCS','Italian Health Ministry','ENTSO-E','Reuters'] }
+  },
+  a3: {
+    id:'a3', section:'global', tag:'Global · Conflict', hasVideo:true,
+    headline:'UN Security Council Calls Emergency Session Over Escalating Border Tensions',
+    excerpt:'Five permanent members divided on response as diplomatic efforts intensify amid fears of broader conflict.',
+    author:'Sarah Mitchell', time:'3 hrs ago', location:'New York, USA',
+    image:'🏛️',imageBg:'linear-gradient(135deg,#0a0a1a,#1a1a3d)',
+    factStatus:'true',
+    body:`<p>The United Nations Security Council convened an emergency session Tuesday to address rapidly escalating tensions along a disputed border region, with the five permanent members showing deep divisions over the appropriate international response.</p>
+    <p>The session, called at the request of three non-permanent members, comes after a week of intense diplomatic exchanges and reports of military build-ups on both sides of the contested frontier.</p>`,
+    factCheck:{ verdict:'true', confidence:91, summary:'UN meeting confirmed via official UN press releases. Diplomatic accounts verified by multiple independent correspondents.', sources:['United Nations','BBC World Service','Al Jazeera','Reuters'] }
+  },
+  a4: {
+    id:'a4', section:'national', tag:'National · Economy',
+    headline:'RBI Holds Repo Rate Steady at 6.5% — Economy Shows Resilience',
+    excerpt:'Reserve Bank cites strong GDP numbers and controlled inflation in decision to pause rate hikes.',
+    author:'Amit Sharma', time:'4 hrs ago', location:'Mumbai, India',
+    image:'🏦',imageBg:'linear-gradient(135deg,#0a1408,#1a2d10)',
+    factStatus:'true',
+    body:`<p>The Reserve Bank of India's Monetary Policy Committee unanimously voted to keep the benchmark repo rate unchanged at 6.5% on Tuesday, citing encouraging economic indicators and inflation trending toward the 4% target.</p>
+    <p>Governor Shaktikanta Das, addressing a press conference after the announcement, expressed cautious optimism about India's macroeconomic trajectory while noting global headwinds that require continued vigilance.</p>`,
+    factCheck:{ verdict:'true', confidence:99, summary:'Confirmed via official RBI press release and monetary policy statement dated today. All figures verified.', sources:['Reserve Bank of India','Ministry of Finance','Bloomberg'] }
+  },
+  a5: {
+    id:'a5', section:'national', tag:'National · Politics',
+    headline:'Parliament Passes Landmark Digital Privacy Bill After 3-Year Debate',
+    excerpt:'Historic legislation gives citizens rights over personal data, imposes heavy penalties on tech giants.',
+    author:'Kavya Reddy', time:'6 hrs ago', location:'New Delhi, India',
+    image:'📜',imageBg:'linear-gradient(135deg,#1a0d00,#3d2200)',
+    factStatus:'true',
+    body:`<p>Parliament passed the Digital Personal Data Protection Bill with a comfortable majority on Tuesday, ending a three-year legislative journey that saw the bill substantially revised following consultations with industry, civil society, and international stakeholders.</p>
+    <p>The landmark legislation establishes clear rights for citizens over their personal data, including the right to access, correct, and erase information held by companies.</p>`,
+    factCheck:{ verdict:'true', confidence:97, summary:'Bill passage confirmed by Lok Sabha records. Provisions verified against the official bill text published by Ministry of Electronics and IT.', sources:['Lok Sabha Secretariat','MEITY','The Hindu','PTI'] }
+  },
+  a6: {
+    id:'a6', section:'national', tag:'National · Science',
+    headline:'ISRO Successfully Launches Earth Observation Satellite EOS-08',
+    excerpt:'PSLV-C59 carries advanced imaging payload capable of 0.5-metre resolution for disaster management.',
+    author:'Dr. Rajan Pillai', time:'8 hrs ago', location:'Sriharikota, India',
+    image:'🚀',imageBg:'linear-gradient(135deg,#050a1a,#0a1530)',
+    factStatus:'true', hasVideo:true,
+    body:`<p>The Indian Space Research Organisation successfully launched the Earth Observation Satellite EOS-08 aboard the PSLV-C59 rocket from the Satish Dhawan Space Centre in Sriharikota early Tuesday morning. The satellite separated from the launch vehicle and entered its intended sun-synchronous orbit 17 minutes after liftoff.</p>`,
+    factCheck:{ verdict:'true', confidence:99, summary:'Launch confirmed via ISRO official channels, livestream, and independent tracking data.', sources:['ISRO','Space-Track.org','NDTV'] }
+  },
+  a7: {
+    id:'a7', section:'local', tag:'Local · Infrastructure',
+    headline:'Metro Phase-3 Approved: 42 New Stations to Connect Suburban Areas by 2027',
+    excerpt:'City corporation greenlights ₹28,000 crore expansion that will slash commute times by 40%.',
+    author:'Sunita Iyer', time:'2 hrs ago', location:'Your City',
+    image:'🚇',imageBg:'linear-gradient(135deg,#001a0a,#003020)',
+    factStatus:'true',
+    body:`<p>The city corporation's general body meeting unanimously approved the long-awaited Metro Phase-3 expansion plan Tuesday, clearing the way for 42 new stations across 67 kilometres of new track. The ₹28,000 crore project is expected to be operational by December 2027.</p>`,
+    factCheck:{ verdict:'true', confidence:88, summary:'Corporation meeting records confirm approval. Project cost figures verified through official tender documents.', sources:['City Corporation Records','Metro Rail Ltd.','Times of India Local'] }
+  },
+  a8: {
+    id:'a8', section:'local', tag:'Local · Health',
+    headline:'District Hospital Gets Upgraded ICU With 50 New Beds After Community Campaign',
+    excerpt:'Three-year petition drive finally yields results as state government releases ₹12 crore health grant.',
+    author:'Meena Pillai', time:'5 hrs ago', location:'Your District',
+    image:'🏥',imageBg:'linear-gradient(135deg,#001418,#00282d)',
+    factStatus:'true',
+    body:`<p>After a three-year community-driven campaign, the district government hospital received 50 new ICU beds and upgraded medical equipment following the release of a ₹12 crore state health grant. The expansion more than doubles the hospital's critical care capacity.</p>`,
+    factCheck:{ verdict:'true', confidence:90, summary:'Grant verified through state health department budget. Hospital records confirm bed expansion. Community petition timeline verified.', sources:['State Health Dept.','District Collector Office','The New Indian Express'] }
+  },
+  a9: {
+    id:'a9', section:'local', tag:'Local · Environment',
+    headline:'River Clean-Up Drive Removes 120 Tonnes of Plastic in Weekend Campaign',
+    excerpt:'Over 5,000 volunteers join forces as satellite imagery shows dramatic improvement in water quality.',
+    author:'Arjun Das', time:'Yesterday', location:'Local River District',
+    image:'🌿',imageBg:'linear-gradient(135deg,#001408,#002810)',
+    factStatus:'true',
+    body:`<p>A weekend river clean-up campaign organised by local environmental groups, schools, and the municipal corporation removed an estimated 120 tonnes of plastic waste and debris from a 15-kilometre stretch of the city's main river.</p>`,
+    factCheck:{ verdict:'true', confidence:82, summary:'Waste removal quantities verified through municipal corporation receipts. Volunteer numbers confirmed by event organisers.', sources:['Municipal Corporation','Green Earth Foundation','The Hindu Local'] }
+  },
+  a10: {
+    id:'a10', section:'global', tag:'Global · Technology',
+    headline:'Apple Unveils Vision Pro 2 with Neural Interface — "The Computer Worn on Your Face"',
+    excerpt:'Next-gen spatial computing headset now reads brainwaves, responds to thought commands.',
+    author:'Tech Desk', time:'3 hrs ago', location:'Cupertino, USA',
+    image:'🥽',imageBg:'linear-gradient(135deg,#0a0010,#14002a)',
+    factStatus:'false',
+    body:`<p>Viral claims circulating on social media suggest Apple has unveiled a "Vision Pro 2" capable of reading brainwaves and responding to thought commands. The story originated from a satirical technology blog but was shared widely without context.</p>
+    <p>Apple has made no such announcement. The company's last major product reveal was at WWDC and did not include any neural interface device.</p>`,
+    factCheck:{ verdict:'false', confidence:97, summary:'No such product has been announced by Apple. Original claim traced to satirical blog "TechParody.net". Apple\'s official newsroom shows no such product. Neural interface technology of this kind does not currently exist.', sources:['Apple Newsroom','TechParody.net (satirical)','MIT Technology Review','The Verge'] }
+  },
+  a11: {
+    id:'a11', section:'global', tag:'Global · Health',
+    headline:'WHO Declares End of COVID-19 as Public Health Emergency of International Concern',
+    excerpt:'After three years, international body confirms global health emergency status lifted.',
+    author:'Health Desk', time:'6 months ago', location:'Geneva, Switzerland',
+    image:'🦠',imageBg:'linear-gradient(135deg,#001a14,#003028)',
+    factStatus:'true',
+    body:`<p>The World Health Organisation officially declared the end of COVID-19 as a Public Health Emergency of International Concern (PHEIC) after sustained global improvement in pandemic indicators.</p>`,
+    factCheck:{ verdict:'true', confidence:99, summary:'WHO official press release confirmed this declaration. Verified through multiple health authorities globally.', sources:['WHO','CDC','European CDC','BBC Health'] }
+  },
+  v1: {
+    id:'v1', section:'video', tag:'Video Report', hasVideo:true,
+    headline:'Flooding in Northern States: Aerial Footage Shows Extent of Damage',
+    excerpt:'Drone footage reveals scale of flood damage across affected villages.',
+    author:'Video Desk', time:'1 hr ago', location:'Northern India',
+    image:'🎥',imageBg:'linear-gradient(135deg,#001428,#002840)',
+    factStatus:'true',
+    body:`<p>Aerial drone footage captured Tuesday morning shows the extensive flooding across low-lying villages in the northern river plains. The National Disaster Response Force has deployed 24 teams across the affected areas.</p>`
+  },
+  v2: {
+    id:'v2', section:'video', tag:'Video Report', hasVideo:true,
+    headline:'Earthquake Aftermath: Rescue Teams Work Through the Night',
+    excerpt:'Live footage of ongoing rescue operations in earthquake-hit zones.',
+    author:'Field Crew', time:'3 hrs ago', location:'Disaster Zone',
+    image:'🏚️',imageBg:'linear-gradient(135deg,#1a0800,#341000)',
+    factStatus:'pending',
+    body:`<p>Rescue teams worked through the night following the earthquake, using thermal imaging cameras to locate survivors trapped under rubble. At least 12 people have been rescued so far with operations ongoing.</p>`
+  },
+  v3: {
+    id:'v3', section:'video', tag:'Video Report', hasVideo:true,
+    headline:'Forest Fire Spreads to 5,000 Acres — Air Force Joins Operations',
+    excerpt:'Air Force helicopters deployed to battle spreading wildfire threatening rural communities.',
+    author:'News Crew', time:'2 hrs ago', location:'Forest District',
+    image:'🔥',imageBg:'linear-gradient(135deg,#1a0500,#3d1000)',
+    factStatus:'true',
+    body:`<p>Indian Air Force Mi-17 helicopters joined ground teams Tuesday to combat a fast-spreading forest fire that has consumed over 5,000 acres across the reserve forest area. Three villages have been evacuated as a precaution.</p>`
+  },
+  v4: {
+    id:'v4', section:'video', tag:'Video Report', hasVideo:true,
+    headline:'Cyclone Landfall Caught on Camera — Coastal Areas Battered',
+    excerpt:'Dramatic footage shows cyclonic storm making landfall with 140 km/h winds.',
+    author:'Weather Crew', time:'5 hrs ago', location:'Coastal Region',
+    image:'🌀',imageBg:'linear-gradient(135deg,#00101a,#002035)',
+    factStatus:'true',
+    body:`<p>Dramatic footage captured the moment Cyclone Biparjoy made landfall along the Gujarat coast with wind speeds of 140 km/h. An estimated 2.3 lakh people had been evacuated from vulnerable areas in the preceding 48 hours.</p>`
+  }
+};
+
+const ALERTS = [
+  { id:'al1', type:'tsunami', severity:'critical', title:'Tsunami Warning', area:'Pacific Coastal Zones', text:'Potential tsunami waves of 4–6m expected. Evacuate all low-lying areas within 2km of coast immediately.', time:'Now', icon:'🌊' },
+  { id:'al2', type:'weather', severity:'high', title:'Severe Cyclone Alert', area:'Coastal Districts (Bay of Bengal)', text:'Cyclone BIPARJOY expected to make landfall within 48 hours. Wind speeds up to 160 km/h. Mass evacuation ordered.', time:'1 hr ago', icon:'🌀' },
+  { id:'al3', type:'flood', severity:'high', title:'Flash Flood Warning', area:'Northern River Belt', text:'Dam overflow imminent due to heavy rainfall. Rivers Ganga and Yamuna above danger mark. Stay away from riverbanks.', time:'2 hrs ago', icon:'🌊' },
+  { id:'al4', type:'weather', severity:'medium', title:'Heavy Rainfall Advisory', area:'Central & Eastern States', text:'IMD predicts 150–200mm rainfall over next 24 hours. Low-lying areas prone to waterlogging.', time:'3 hrs ago', icon:'🌧' },
+  { id:'al5', type:'heat', severity:'medium', title:'Heatwave Warning', area:'Southern States', text:'Temperatures forecast to reach 44–46°C over next 3 days. Avoid outdoor activity 11am–4pm.', time:'6 hrs ago', icon:'🌡️' },
+  { id:'al6', type:'earthquake', severity:'low', title:'Earthquake Advisory', area:'Himalayan Region', text:'Moderate seismic activity recorded. No immediate danger. Be prepared for aftershocks.', time:'Yesterday', icon:'⚠️' },
+];
+
+const FACT_CHECK_RESPONSES = {
+  covid: { verdict:'true', confidence:94, summary:'This claim has been verified by WHO and global health agencies. COVID-19 vaccination data and efficacy rates are well-documented in peer-reviewed literature.', sources:['WHO','CDC','Lancet Medical Journal','Nature'] },
+  moon: { verdict:'true', confidence:89, summary:'NASA confirmed water ice deposits at the lunar south pole through the LCROSS mission and LRO satellite data. This is scientifically established.', sources:['NASA','Science Magazine','ESA'] },
+  cancer: { verdict:'false', confidence:96, summary:'No cure for cancer exists. Claims of suppressed cures are a well-documented medical conspiracy theory. Advances in treatment are real but no universal cure has been developed or hidden.', sources:['WHO Cancer Research','NIH','Cancer Research UK','Mayo Clinic'] },
+  economy: { verdict:'partial', confidence:67, summary:'Economic claims often contain mixed accuracy. Some statistics may be correct while the framing or comparison is misleading. Verify against official government data.', sources:['RBI','Ministry of Finance','IMF World Economic Outlook','World Bank'] },
+  default: { verdict:'partial', confidence:58, summary:'This claim contains some verifiable elements but also unverified assertions. Cross-reference with established news organisations and official sources before sharing.', sources:['Reuters Fact Check','AP Fact Check','BBC Reality Check','Snopes'] }
+};
+
+// ============================
+// STATE
+// ============================
+let userLocation = localStorage.getItem('newsLocation') || '';
+let currentTheme = 'classic';
+
+// ============================
+// INIT
+// ============================
+window.onload = () => {
+  setDateStr();
+  renderHomeGrid();
+  renderGlobalGrid();
+  renderNationalGrid();
+  renderLocalGrid();
+  renderTrending();
+  renderAlerts();
+  renderSidebarAlerts();
+  renderFCHistory();
+  if (userLocation) {
+    document.getElementById('loc-display').textContent = userLocation;
+    document.getElementById('local-location-tag').textContent = `Showing news for: ${userLocation}`;
+    document.getElementById('wx-city').textContent = userLocation;
+    triggerLocationAlert();
+  }
+  // Set theme dot
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.t === currentTheme));
+};
+
+function setDateStr() {
+  const d = new Date();
+  document.getElementById('date-str').textContent = d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+
+// ============================
+// ROUTING
+// ============================
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const map={home:0,global:1,national:2,local:3,factcheck:4,alerts:5};
+  document.querySelectorAll('.nav-btn')[map[p]].classList.add('active');
+}
+
+// ============================
+// THEME
+// ============================
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme',t);
+  currentTheme = t;
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+}
+
+// ============================
+// LOCATION
+// ============================
+function openLocModal() { document.getElementById('loc-modal').classList.add('show'); document.getElementById('loc-input').focus(); }
+function closeLocModal() { document.getElementById('loc-modal').classList.remove('show'); }
+function saveLocation() {
+  const v = document.getElementById('loc-input').value.trim();
+  if (!v) return;
+  userLocation = v;
+  localStorage.setItem('newsLocation',v);
+  document.getElementById('loc-display').textContent = v;
+  document.getElementById('local-location-tag').textContent = `Showing news for: ${v}`;
+  document.getElementById('wx-city').textContent = v;
+  closeLocModal();
+  triggerLocationAlert();
+}
+function triggerLocationAlert() {
+  setTimeout(()=>{
+    document.getElementById('area-alert-title').textContent = 'Heavy Rainfall Warning — ' + userLocation;
+    document.getElementById('area-alert-text').textContent = `IMD has issued a heavy rainfall warning for ${userLocation} and surrounding areas. Expect 120–180mm over next 24 hours. Avoid low-lying areas.`;
+    document.getElementById('area-alert-loc').textContent = `📍 ${userLocation}`;
+    document.getElementById('area-alert').classList.add('show');
+    setTimeout(()=>document.getElementById('area-alert').classList.remove('show'),8000);
+  }, 1500);
+}
+
+// ============================
+// RENDER FUNCTIONS
+// ============================
+function makeCard(art, showExcerpt=true) {
+  const fc = factBadge(art.factStatus);
+  const vid = art.hasVideo ? `<div class="card-video-badge">▶ VIDEO</div>` : '';
+  return `<div class="card" onclick="openArticle('${art.id}')">
+    <div class="card-img-wrap">
+      <div class="card-img" style="background:${art.imageBg||'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:52px;height:180px">${art.image||'📰'}</div>
+      ${vid}
+    </div>
+    <div class="card-body">
+      <div class="card-tag">${art.tag}</div>
+      <div class="card-headline">${art.headline}</div>
+      ${showExcerpt?`<div class="card-excerpt">${art.excerpt}</div>`:''}
+      <div class="card-footer">
+        <span class="card-author">${art.author}</span>
+        <span class="card-time">${art.time}</span>
+      </div>
+      <div style="margin-top:8px">${fc}</div>
+    </div>
+  </div>`;
+}
+
+function factBadge(status) {
+  const map = {
+    true:    `<span class="fact-badge fact-true">✅ AI: Verified True</span>`,
+    false:   `<span class="fact-badge fact-false">❌ AI: False / Misleading</span>`,
+    partial: `<span class="fact-badge fact-partial">⚠️ AI: Partially True</span>`,
+    pending: `<span class="fact-checking"><span class="spin">⟳</span> AI Checking...</span>`,
+  };
+  return map[status] || '';
+}
+
+function renderHomeGrid() {
+  document.getElementById('home-grid').innerHTML = ['a2','a3','a4'].map(id=>makeCard(ARTICLES[id])).join('');
+  document.getElementById('national-mini-grid').innerHTML = ['a5','a6'].map(id=>makeCard(ARTICLES[id])).join('');
+  document.getElementById('video-grid').innerHTML = ['v1','v2','v3','v4'].map(id=>makeCard(ARTICLES[id],false)).join('');
+}
+function renderGlobalGrid() {
+  document.getElementById('global-grid').innerHTML = ['a1','a2','a3','a10','a11'].map(id=>makeCard(ARTICLES[id])).join('');
+}
+function renderNationalGrid() {
+  document.getElementById('national-grid').innerHTML = ['a4','a5','a6'].map(id=>makeCard(ARTICLES[id])).join('');
+}
+function renderLocalGrid() {
+  document.getElementById('local-grid').innerHTML = ['a7','a8','a9'].map(id=>makeCard(ARTICLES[id])).join('');
+}
+function renderTrending() {
+  const items = [
+    {title:'Tsunami Warning — Coastal Evacuation Underway',meta:'Global · 2m ago'},
+    {title:'Parliament Passes Digital Privacy Bill',meta:'National · 6h ago'},
+    {title:'ISRO Launches EOS-08 Successfully',meta:'National · 8h ago'},
+    {title:'Heatwave Claims 200 Lives in Southern Europe',meta:'Global · 1h ago'},
+    {title:'Metro Phase-3 Gets Final Approval',meta:'Local · 2h ago'},
+  ];
+  document.getElementById('trending-list').innerHTML = items.map((t,i)=>`
+    <div class="trending-item">
+      <div class="trending-num">${i+1}</div>
+      <div><div class="trending-title">${t.title}</div><div class="trending-meta">${t.meta}</div></div>
+    </div>`).join('');
+}
+function renderAlerts() {
+  const sev = {critical:'background:rgba(220,38,38,0.1);border-color:rgba(220,38,38,0.3)', high:'background:rgba(234,88,12,0.1);border-color:rgba(234,88,12,0.3)', medium:'background:rgba(234,179,8,0.08);border-color:rgba(234,179,8,0.25)', low:'background:rgba(107,114,128,0.07);border-color:rgba(107,114,128,0.2)'};
+  const sevLabel = {critical:'<span style="color:#dc2626;font-weight:800;font-family:Barlow,sans-serif;font-size:11px;letter-spacing:1px">🔴 CRITICAL</span>',high:'<span style="color:#ea580c;font-weight:800;font-family:Barlow,sans-serif;font-size:11px;letter-spacing:1px">🟠 HIGH</span>',medium:'<span style="color:#ca8a04;font-weight:800;font-family:Barlow,sans-serif;font-size:11px;letter-spacing:1px">🟡 MEDIUM</span>',low:'<span style="color:#6b7280;font-weight:800;font-family:Barlow,sans-serif;font-size:11px;letter-spacing:1px">🔵 LOW</span>'};
+  document.getElementById('alerts-list').innerHTML = ALERTS.map(a=>`
+    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:4px;padding:20px;${sev[a.severity]}">
+      <div style="display:flex;align-items:flex-start;gap:14px">
+        <div style="font-size:32px">${a.icon}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+            <div style="font-family:var(--headline-font);font-size:18px;font-weight:700">${a.title}</div>
+            ${sevLabel[a.severity]}
+          </div>
+          <div style="font-family:Barlow,sans-serif;font-size:12px;font-weight:600;color:var(--accent);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">📍 ${a.area}</div>
+          <div style="font-size:14px;line-height:1.6;color:var(--text2)">${a.text}</div>
+          <div style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--muted);margin-top:10px">${a.time}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function renderSidebarAlerts() {
+  document.getElementById('sidebar-alerts').innerHTML = ALERTS.slice(0,3).map(a=>`
+    <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="showPage('alerts')">
+      <div style="font-size:20px">${a.icon}</div>
+      <div>
+        <div style="font-family:var(--headline-font);font-size:13px;font-weight:700;color:var(--text)">${a.title}</div>
+        <div style="font-family:Barlow,sans-serif;font-size:11px;color:var(--muted)">${a.area}</div>
+      </div>
+    </div>`).join('');
+}
+function renderFCHistory() {
+  const checked = ['a2','a10','a11'];
+  document.getElementById('fc-history-grid').innerHTML = checked.map(id=>makeCard(ARTICLES[id])).join('');
+}
+
+// ============================
+// ARTICLE MODAL
+// ============================
+function openArticle(id) {
+  const a = ARTICLES[id];
+  if (!a) return;
+  const fc = a.factCheck;
+  const verdictMap = { true:['true','✅ VERIFIED TRUE','#16a34a'], false:['false','❌ FALSE / MISLEADING','#dc2626'], partial:['partial','⚠️ PARTIALLY TRUE','#ca8a04'] };
+  const [vClass,vLabel,vColor] = verdictMap[fc?.verdict] || ['partial','⚠️ UNDER REVIEW','#6b7280'];
+  const videoSection = a.hasVideo ? `
+    <div class="modal-hero-video">
+      <div style="width:100%;min-height:280px;background:linear-gradient(135deg,#0a0a0a,#1a1a1a);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px">
+        <div style="font-size:56px">📹</div>
+        <div style="font-family:Barlow,sans-serif;font-size:13px;font-weight:600;color:rgba(255,255,255,0.5);letter-spacing:2px;text-transform:uppercase">Incident Video Coverage</div>
+        <button class="btn" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25)" onclick="playVideoDemo()">▶ Play Video Report</button>
+        <div style="font-size:11px;color:rgba(255,255,255,0.35);font-family:Barlow,sans-serif">Duration: 4:23 · Field Correspondent</div>
+      </div>
+    </div>` : `<div style="width:100%;height:240px;${a.imageBg?`background:${a.imageBg};`:''} display:flex;align-items:center;justify-content:center;font-size:80px">${a.image||'📰'}</div>`;
+  document.getElementById('modal-inner').innerHTML = `
+    ${videoSection}
+    <div class="modal-body">
+      <div class="modal-tag">${a.tag}</div>
+      <div class="modal-headline">${a.headline}</div>
+      <div class="modal-meta">
+        <span class="modal-byline">By ${a.author}</span>
+        <span class="modal-dateline">${a.time}</span>
+        <span class="modal-location">📍 ${a.location}</span>
+        ${a.hasVideo?'<span class="tag">📹 Video Available</span>':''}
+      </div>
+      <div class="modal-text">${a.body}</div>
+      ${fc ? `
+      <div class="fact-panel">
+        <div class="fact-panel-title">🤖 AI Fact Check Analysis</div>
+        <div class="fact-result ${vClass}">
+          <div class="fact-result-icon">${vClass==='true'?'✅':vClass==='false'?'❌':'⚠️'}</div>
+          <div style="flex:1">
+            <div class="fact-result-verdict" style="color:${vColor}">${vLabel}</div>
+            <div class="fact-result-detail">${fc.summary}</div>
+            <div class="fact-confidence">
+              <div style="font-family:Barlow,sans-serif;font-size:11px;color:var(--muted)">AI Confidence: ${fc.confidence}%</div>
+              <div class="confidence-bar"><div class="confidence-fill" style="width:${fc.confidence}%;background:${vColor}"></div></div>
+            </div>
+            <div class="fact-result-sources">
+              <span style="font-family:Barlow,sans-serif;font-size:11px;color:var(--muted);font-weight:700">SOURCES:</span>
+              ${fc.sources.map(s=>`<span class="fact-source">${s}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>` : ''}
+    </div>`;
+  document.getElementById('article-modal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('article-modal').classList.remove('show');
+  document.body.style.overflow = '';
+}
+document.getElementById('article-modal').addEventListener('click', e=>{ if(e.target.id==='article-modal') closeModal(); });
+
+// ============================
+// AI FACT CHECK PAGE
+// ============================
+function runFactCheck() {
+  const text = document.getElementById('fc-input').value.trim();
+  if (!text) { alert('Please enter a headline or claim to check.'); return; }
+  document.getElementById('fc-loading').style.display='flex';
+  document.getElementById('fc-result').style.display='none';
+  // Simulate AI analysis
+  setTimeout(()=>{
+    document.getElementById('fc-loading').style.display='none';
+    let resp = FACT_CHECK_RESPONSES.default;
+    const t = text.toLowerCase();
+    if (t.includes('covid')||t.includes('vaccine')||t.includes('pandemic')) resp = FACT_CHECK_RESPONSES.covid;
+    else if (t.includes('moon')||t.includes('nasa')||t.includes('water')) resp = FACT_CHECK_RESPONSES.moon;
+    else if (t.includes('cancer')||t.includes('cure')||t.includes('pharma')||t.includes('hidden')) resp = FACT_CHECK_RESPONSES.cancer;
+    else if (t.includes('economy')||t.includes('gdp')||t.includes('rbi')||t.includes('inflation')) resp = FACT_CHECK_RESPONSES.economy;
+    const vm = {true:['✅','#16a34a','VERIFIED TRUE','true'],false:['❌','#dc2626','FALSE / MISLEADING','false'],partial:['⚠️','#ca8a04','PARTIALLY TRUE','partial']};
+    const [icon,color,label,cls] = vm[resp.verdict];
+    document.getElementById('fc-result').style.display='block';
+    document.getElementById('fc-result').innerHTML = `
+      <div class="fc-result-card">
+        <div style="font-family:Barlow,sans-serif;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px">AI ANALYSIS RESULT</div>
+        <div style="font-family:var(--headline-font);font-size:16px;font-weight:700;color:var(--text);margin-bottom:16px;padding:14px;background:var(--surface2);border-radius:4px;border-left:3px solid ${color}">"${text.length>120?text.substring(0,120)+'…':text}"</div>
+        <div class="fact-result ${cls}" style="margin-bottom:16px">
+          <div style="font-size:36px">${icon}</div>
+          <div style="flex:1">
+            <div style="font-family:Barlow,sans-serif;font-size:16px;font-weight:800;color:${color};margin-bottom:6px">${label}</div>
+            <div style="font-size:14px;line-height:1.7;color:var(--text2)">${resp.summary}</div>
+            <div style="margin-top:12px">
+              <div style="font-family:Barlow,sans-serif;font-size:11px;color:var(--muted);margin-bottom:4px">AI Confidence Score: ${resp.confidence}%</div>
+              <div class="confidence-bar" style="max-width:300px"><div class="confidence-fill" style="width:${resp.confidence}%;background:${color}"></div></div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <span style="font-family:Barlow,sans-serif;font-size:11px;color:var(--muted);font-weight:700">CROSS-REFERENCED SOURCES:</span>
+              ${resp.sources.map(s=>`<span class="fact-source">${s}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--muted);padding:12px;background:var(--surface2);border-radius:4px;border:1px solid var(--border)">
+          ⚠️ <strong>Disclaimer:</strong> This AI analysis is for informational purposes only. Always verify important claims through multiple trusted news sources before sharing.
+        </div>
+      </div>`;
+  }, 2200);
+}
+
+// ============================
+// VIDEO DEMO
+// ============================
+function playVideoDemo() {
+  alert('📹 In a live deployment, this would play an embedded video (YouTube, Cloudinary, or direct MP4). Video players can be added using the <video> HTML element or iframe embeds from news agencies.');
+}
+</script>
+</body>
+</html>
+
+
